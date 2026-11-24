@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/8bit/badge'
 import { Progress } from '@/components/ui/8bit/progress'
 import { DropZone } from '@/components/drop-zone'
 import { MotionButton, press } from '@/components/motion-button'
+import { PixelReveal } from '@/components/pixel-reveal'
 import { Panel } from '@/components/panel'
 import { PasswordField } from '@/components/password-field'
 import DecryptedText from '@/components/reactbits/DecryptedText'
@@ -159,7 +160,7 @@ export default function DecodeTab({ active }: { active: boolean }) {
                     <motion.li key={i.id} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }}>
                       <div className={cn('flex items-center gap-3 rounded-lg border p-2 pr-2 transition-colors', i.id === selected ? 'border-primary bg-accent' : 'hover:bg-accent/60')}>
                         <button onClick={() => setSelected(i.id)} aria-pressed={i.id === selected} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                          <img src={i.thumb} alt="" className="size-11 rounded-md object-cover" />
+                          <PixelReveal src={i.thumb} alt={i.name} className="size-11 shrink-0" />
                           <span className="min-w-0 flex-1"><span className="block truncate text-sm">{i.name}</span><span className="font-mono text-xs text-muted-foreground">{fmtBytes(i.size)}{i.scan.header && ` · LSB-${i.scan.header.mode}`}</span></span>
                           <Badge className={cn('font-mono', badgeTone(s))}>{LABEL[s]}</Badge>
                         </button>

@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/8bit/to
 import { Button } from '@/components/ui/8bit/button'
 import { DropZone } from '@/components/drop-zone'
 import { MotionButton, press } from '@/components/motion-button'
+import { PixelReveal } from '@/components/pixel-reveal'
 import { Panel } from '@/components/panel'
 import { PasswordField } from '@/components/password-field'
 import { ResultView, downloadResult, type BatchItem } from '@/components/result-view'
@@ -168,7 +169,7 @@ export default function EncodeTab({ active }: { active: boolean }) {
                     <motion.li key={c.id} layout initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} className="relative">
                       <button onClick={() => setActiveId(c.id)} aria-label={`Select ${c.name}`} aria-pressed={c.id === activeId}
                         className={cn('block size-16 overflow-hidden rounded-lg border-2 transition-all hover:scale-105', c.id === activeId ? 'border-primary ring-2 ring-primary/30' : 'border-transparent opacity-70 hover:opacity-100')}>
-                        <img src={c.url} alt="" className="size-full object-cover" />
+                        <PixelReveal src={c.url} alt={c.name} />
                       </button>
                       <button onClick={() => removeCover(c.id)} aria-label={`Remove ${c.name}`} className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-none bg-foreground text-background transition-transform hover:scale-110"><X className="size-3" /></button>
                     </motion.li>
@@ -187,12 +188,12 @@ export default function EncodeTab({ active }: { active: boolean }) {
           </Panel>
 
           <Panel step="02 · Metadata" title="Embedded details" action={<span className="text-xs text-muted-foreground">optional · encrypted with the message</span>}>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2">
               <div className="grid gap-1.5"><Label htmlFor="m-title">Title</Label><Input id="m-title" value={meta.title} onChange={e => setMeta({ ...meta, title: e.target.value })} placeholder="Untitled" /></div>
               <div className="grid gap-1.5"><Label htmlFor="m-author">Author</Label><Input id="m-author" value={meta.author} onChange={e => setMeta({ ...meta, author: e.target.value })} placeholder="Anonymous" /></div>
               <div className="grid gap-1.5 sm:col-span-2">
                 <Label htmlFor="m-date">Date</Label>
-                <div className="flex gap-2">
+                <div className="flex gap-4">
                   <Input id="m-date" type="date" value={meta.date} onChange={e => setMeta({ ...meta, date: e.target.value })} />
                   <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label="Use today's date" onClick={() => setMeta({ ...meta, date: new Date().toISOString().slice(0, 10) })}><CalendarDays /></Button></TooltipTrigger><TooltipContent>Use today</TooltipContent></Tooltip>
                 </div>
@@ -227,17 +228,17 @@ export default function EncodeTab({ active }: { active: boolean }) {
               )}
             </AnimatePresence>
 
-            <div className="mt-5 grid items-start gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid items-start gap-x-10 gap-y-5 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="cipher">Cipher</Label>
                 <Select value={String(keyBits)} onValueChange={v => setKeyBits(Number(v) as KeyBits)}>
-                  <SelectTrigger id="cipher" className="h-11! w-full"><Lock className="size-3.5" aria-hidden /><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="cipher" className="w-full"><Lock className="size-3.5" aria-hidden /><SelectValue /></SelectTrigger>
                   <SelectContent>{KEY_SIZES.map(k => <SelectItem key={k} value={String(k)}>AES-{k}-GCM{k === 256 && ' (recommended)'}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="compress">Compression</Label>
-                <div className="flex h-11 items-center justify-between gap-3 rounded-md border border-input px-3">
+                <div className="flex h-12 items-center justify-between gap-3 border-4 border-input px-4">
                   <span className="text-sm">Auto-compress</span>
                   <Switch id="compress" checked={compress} onCheckedChange={setCompress} />
                 </div>
