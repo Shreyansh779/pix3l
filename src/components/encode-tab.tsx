@@ -227,17 +227,20 @@ export default function EncodeTab({ active }: { active: boolean }) {
               )}
             </AnimatePresence>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid items-start gap-4 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="cipher">Cipher</Label>
                 <Select value={String(keyBits)} onValueChange={v => setKeyBits(Number(v) as KeyBits)}>
-                  <SelectTrigger id="cipher" className="w-full"><Lock className="size-3.5" aria-hidden /><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="cipher" className="h-11! w-full"><Lock className="size-3.5" aria-hidden /><SelectValue /></SelectTrigger>
                   <SelectContent>{KEY_SIZES.map(k => <SelectItem key={k} value={String(k)}>AES-{k}-GCM{k === 256 && ' (recommended)'}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="flex items-end justify-between gap-3 rounded-lg border px-3 py-2">
-                <div><Label htmlFor="compress">Auto-compress</Label><p className="text-xs text-muted-foreground">Deflate before encrypting</p></div>
-                <Switch id="compress" checked={compress} onCheckedChange={setCompress} />
+              <div className="grid gap-1.5">
+                <Label htmlFor="compress">Compression</Label>
+                <div className="flex h-11 items-center justify-between gap-3 rounded-md border border-input px-3">
+                  <span className="text-sm">Auto-compress</span>
+                  <Switch id="compress" checked={compress} onCheckedChange={setCompress} />
+                </div>
               </div>
             </div>
 
