@@ -89,6 +89,11 @@ export function DragOverlay() {
     }
   }, [setTab])
 
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-dragging", on)
+    return () => document.documentElement.removeAttribute("data-dragging")
+  }, [on])
+
   // Follow the zone while the page scrolls it into view.
   useEffect(() => {
     if (!on) return
@@ -124,7 +129,7 @@ export function DragOverlay() {
               <Arrow rotate={180} bounce={{ y: [0, -10, 0] }} style={{ left: cx - 24, top: rect.bottom + PAD + 18 }} />
               <Arrow rotate={-90} bounce={{ x: [0, 10, 0] }} style={{ left: Math.max(6, rect.left - PAD - 66), top: cy - 21 }} />
               <Arrow rotate={90} bounce={{ x: [0, -10, 0] }} style={{ left: Math.min(innerWidth - 54, rect.right + PAD + 20), top: cy - 21 }} />
-              <div className="absolute inset-x-0" style={{ top: labelAbove ? rect.top - PAD - 140 : rect.bottom + PAD + 90 }}>
+              <div className="absolute -translate-x-1/2" style={{ left: Math.min(Math.max(cx, 190), innerWidth - 190), top: labelAbove ? rect.top - PAD - 140 : rect.bottom + PAD + 90 }}>
                 <Label sub="Release anywhere to add">DROP IT HERE</Label>
               </div>
             </>

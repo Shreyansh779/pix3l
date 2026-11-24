@@ -26,7 +26,7 @@ export function DropDemo() {
   if (reduced()) return null
   const T = 3.8
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
+    <div data-guide className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden>
       <motion.div
         className="absolute top-1/2 left-1/2"
         initial={{ x: -170, y: -110, opacity: 0, scale: 1 }}
@@ -55,7 +55,7 @@ export function DropDemo() {
 export function StartHere({ label = 'Drop a file here', className }: { label?: string; className?: string }) {
   const still = reduced()
   return (
-    <div className={cn('flex items-center justify-center gap-3', className)} aria-hidden>
+    <div data-guide className={cn("flex items-center justify-center gap-3", className)} aria-hidden>
       <span className="bg-primary px-3 py-1.5 font-mono text-xs tracking-widest text-primary-foreground uppercase">{label}</span>
       <motion.span animate={still ? undefined : { y: [0, 6, 0] }} transition={{ duration: 0.9, repeat: Infinity, ease: steps(3) }}>
         <Sprite rows={ARROW} palette={{ 1: 'var(--primary)' }} px={5} />
