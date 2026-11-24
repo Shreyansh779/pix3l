@@ -1,0 +1,122 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-ch-r: var(--ch-r);
+  --color-ch-g: var(--ch-g);
+  --color-ch-b: var(--ch-b);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: #f6f3ec;
+  --foreground: #17140f;
+  --card: #fffdf8;
+  --card-foreground: #17140f;
+  --popover: #fffdf8;
+  --popover-foreground: #17140f;
+  --primary: #c2410c;
+  --primary-foreground: #fff7ed;
+  --secondary: #efe9db;
+  --secondary-foreground: #17140f;
+  --muted: #efe9db;
+  --muted-foreground: #645e53;
+  --accent: #efe9db;
+  --accent-foreground: #17140f;
+  --destructive: #b91c1c;
+  --border: #e2dccd;
+  --input: #948b77;
+  --ring: #c2410c;
+  --ok: #15803d;
+  --ch-r: #dc2626;
+  --ch-g: #16a34a;
+  --ch-b: #2563eb;
+}
+
+.dark {
+  --background: #0e0d0b;
+  --foreground: #f1ece0;
+  --card: #171512;
+  --card-foreground: #f1ece0;
+  --popover: #171512;
+  --popover-foreground: #f1ece0;
+  --primary: #fb923c;
+  --primary-foreground: #1a0f05;
+  --secondary: #24211c;
+  --secondary-foreground: #f1ece0;
+  --muted: #24211c;
+  --muted-foreground: #a39c8c;
+  --accent: #24211c;
+  --accent-foreground: #f1ece0;
+  --destructive: #f87171;
+  --border: #2a2721;
+  --input: #6e6757;
+  --ring: #fb923c;
+  --ok: #4ade80;
+  --ch-r: #f87171;
+  --ch-g: #4ade80;
+  --ch-b: #60a5fa;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+}
+
+/* Dot grid used behind drop zones */
+.dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Circular theme-switch reveal (View Transitions API) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 9999; }
+::view-transition-old(root) { z-index: 1; }
+
+/* Fallback fade when View Transitions are unavailable */
+html.theme-fade, html.theme-fade * {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.pixelated { image-rendering: pixelated; }
