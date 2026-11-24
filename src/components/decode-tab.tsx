@@ -150,7 +150,7 @@ export default function DecodeTab({ active }: { active: boolean }) {
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="grid content-start gap-5">
         <Panel step="01 · Image" title="Drop the suspect image">
-          <DropZone multiple loading={loading} onFiles={addFiles} title="Drop images to inspect" hint="PNG exports from Pix3l" />
+          <DropZone multiple guide={items.length === 0} loading={loading} onFiles={addFiles} title="Drop images to inspect" hint="PNG exports from Pix3l" />
           <AnimatePresence initial={false}>
             {items.length > 0 && (
               <motion.ul initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4 grid gap-2" aria-label="Images to decode">

@@ -8,6 +8,7 @@ import AnalyticsTab from '@/components/analytics-tab'
 import DecodeTab from '@/components/decode-tab'
 import EncodeTab from '@/components/encode-tab'
 import { HistoryDialog } from '@/components/history-dialog'
+import { DragOverlay } from '@/components/drag-overlay'
 import { Logo } from '@/components/logo'
 import { StatCard } from '@/components/panel'
 import { ShortcutsDialog } from '@/components/shortcuts-dialog'
@@ -134,6 +135,7 @@ function Shell() {
         Pix3l hides data; it does not make an image unsuspicious to forensic tools. Share the PNG as-is: JPEG re-compression or resizing erases the message.
       </footer>
 
+      <DragOverlay />
       <HistoryDialog open={histOpen} onOpenChange={setHistory} />
       <ShortcutsDialog open={keys} onOpenChange={setKeys} />
     </>

@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ImagePlus, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { DropDemo, StartHere } from '@/components/drop-guide'
 import PixelCard from '@/components/reactbits/PixelCard'
 import { useIsDark } from '@/hooks/use-theme'
 import { pixelBurst } from '@/lib/celebrate'
@@ -14,6 +15,8 @@ interface Props {
   loading?: boolean
   title?: string
   extra?: ReactNode
+  /** Show the animated "drop here" guide (use while the zone is still empty). */
+  guide?: boolean
   className?: string
 }
 
@@ -22,7 +25,7 @@ interface Props {
  * A React Bits PixelCard fills the zone with glowing pixels while a file is dragged over
  * or being read, and a burst of pixels pops from the spot where the file lands.
  */
-export function DropZone({ onFiles, hint, multiple, loading, title = 'Drop an image here', extra, className }: Props) {
+export function DropZone({ onFiles, hint, multiple, loading, title = 'Drop an image here', extra, guide, className }: Props) {
   const [over, setOver] = useState(false)
   const dark = useIsDark()
 
@@ -33,15 +36,28 @@ export function DropZone({ onFiles, hint, multiple, loading, title = 'Drop an im
     if (imgs.length) onFiles(multiple ? imgs : imgs.slice(0, 1))
   }
 
+  const zone = useRef<HTMLLabelElement>(null)
+
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => take(e.clipboardData?.files)
+    // Files dropped anywhere on the page (see DragOverlay) land in whichever zone is visible.
+    const onPageDrop = (e: Event) => {
+      const el = zone.current
+      if (!el || el.offsetParent === null) return
+      const b = el.getBoundingClientRect()
+      pixelBurst(b.left + b.width / 2, b.top + b.height / 2)
+      take((e as CustomEvent<File[]>).detail)
+    }
     window.addEventListener('paste', onPaste)
-    return () => window.removeEventListener('paste', onPaste)
+    window.addEventListener('px3l:drop', onPageDrop)
+    return () => { window.removeEventListener('paste', onPaste); window.removeEventListener('px3l:drop', onPageDrop) }
   })
 
   const active = over || !!loading
+  const showGuide = !!guide && !active
   return (
     <div className={className}>
+      {showGuide && <StartHere className="mb-4" />}
       <PixelCard
         theme={dark ? 'dark' : 'light'}
         colors={dark ? ['#ff5ea8', '#8b7cf6', '#3ee6a0'] : ['#d6246e', '#5b3fd1', '#15803d']}
@@ -58,19 +74,22 @@ export function DropZone({ onFiles, hint, multiple, loading, title = 'Drop an im
         className="h-auto! min-h-52 w-full! place-items-stretch! border-0 bg-transparent!"
       >
         <motion.label
+          ref={zone}
+          data-dropzone
           animate={{ scale: over ? 1.02 : 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
           whileTap={{ scale: 0.985 }}
           onDragOver={e => { e.preventDefault(); setOver(true) }}
           onDragLeave={() => setOver(false)}
-          onDrop={e => { e.preventDefault(); setOver(false); pixelBurst(e.clientX, e.clientY); take(e.dataTransfer.files) }}
+          onDrop={e => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event('px3l:dragend')); setOver(false); pixelBurst(e.clientX, e.clientY); take(e.dataTransfer.files) }}
           className={cn(
-            'dots relative flex min-h-52 cursor-pointer flex-col items-center justify-center gap-3 border-4 border-dashed p-6 text-center transition-colors',
+            'dots relative flex min-h-52 overflow-hidden cursor-pointer flex-col items-center justify-center gap-3 border-4 border-dashed p-6 text-center transition-colors',
             'focus-within:outline-3 focus-within:outline-ring',
             over ? 'border-primary' : 'border-input/70 hover:border-primary/70',
           )}
         >
           <input type="file" accept="image/*" multiple={multiple} className="sr-only" onChange={e => { const b = e.currentTarget.closest('label')!.getBoundingClientRect(); if (e.target.files?.length) pixelBurst(b.left + b.width / 2, b.top + b.height / 2); take(e.target.files); e.target.value = '' }} />
+          {showGuide && <DropDemo />}
           <AnimatePresence mode="wait" initial={false}>
             {loading ? (
               <motion.div key="l" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex w-full max-w-60 flex-col items-center gap-3 bg-card/90 p-3" role="status">

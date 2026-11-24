@@ -156,7 +156,7 @@ export default function EncodeTab({ active }: { active: boolean }) {
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="grid content-start gap-5">
           <Panel step="01 · Cover" title="Choose your image">
-            <DropZone multiple loading={loading} onFiles={addFiles} hint="PNG or JPG · up to 12 for a batch"
+            <DropZone multiple guide={covers.length === 0} loading={loading} onFiles={addFiles} hint="PNG or JPG · up to 12 for a batch"
               extra={
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <Button variant="ghost" size="sm" onClick={trySample} className="gap-1.5"><Sparkles className="size-3.5" aria-hidden /> Try a sample image</Button>
