@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, Copy, FileDown, KeyRound, Loader2, ScanSearch, Share2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
+import { Badge } from '@/components/ui/8bit/badge'
+import { Progress } from '@/components/ui/8bit/progress'
 import { DropZone } from '@/components/drop-zone'
 import { MotionButton, press } from '@/components/motion-button'
 import { Panel } from '@/components/panel'
 import { PasswordField } from '@/components/password-field'
-import BlurText from '@/components/reactbits/BlurText'
+import DecryptedText from '@/components/reactbits/DecryptedText'
 import { celebrate } from '@/lib/celebrate'
 import { addHistory } from '@/lib/history'
 import { fmtBytes, loadImage, thumbnail } from '@/lib/image'
-import { unpack, VeilError, type Unpacked } from '@/lib/payload'
+import { unpack, Pix3lError, type Unpacked } from '@/lib/payload'
 import { download } from '@/lib/share'
 import { extract, scan, type Scan } from '@/lib/stego'
 import { useStore } from '@/store'
@@ -32,7 +32,7 @@ async function decodeItem(it: Item, password: string): Promise<Outcome> {
   try {
     return { status: 'ok', confidence: 100, out: await unpack(it.body, h.flags, password) }
   } catch (e) {
-    const code = e instanceof VeilError ? e.code : 'CORRUPT'
+    const code = e instanceof Pix3lError ? e.code : 'CORRUPT'
     if (code === 'PASSWORD_REQUIRED') return { status: 'locked', confidence: 65 }
     if (code === 'BAD_PASSWORD') return { status: 'wrong', confidence: 65 }
     return { status: 'corrupt', confidence: 65 }
@@ -110,8 +110,8 @@ export default function DecodeTab({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active) return
     const go = () => { if (itemsRef.current.length) void decodeAll(itemsRef.current, password, ++run.current) }
-    window.addEventListener('veil:run', go)
-    return () => window.removeEventListener('veil:run', go)
+    window.addEventListener('px3l:run', go)
+    return () => window.removeEventListener('px3l:run', go)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, password])
 
@@ -140,7 +140,7 @@ export default function DecodeTab({ active }: { active: boolean }) {
   }
 
   const checks = cur ? [
-    { label: 'Veil signature', ok: cur.scan.magic },
+    { label: 'Pix3l signature', ok: cur.scan.magic },
     { label: 'Header is consistent', ok: !!cur.scan.header },
     { label: 'Authenticated decryption', ok: status === 'ok' },
   ] : []
@@ -149,7 +149,7 @@ export default function DecodeTab({ active }: { active: boolean }) {
     <div className="grid gap-5 lg:grid-cols-2">
       <div className="grid content-start gap-5">
         <Panel step="01 · Image" title="Drop the suspect image">
-          <DropZone multiple loading={loading} onFiles={addFiles} title="Drop images to inspect" hint="PNG exports from Veil" />
+          <DropZone multiple loading={loading} onFiles={addFiles} title="Drop images to inspect" hint="PNG exports from Pix3l" />
           <AnimatePresence initial={false}>
             {items.length > 0 && (
               <motion.ul initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="mt-4 grid gap-2" aria-label="Images to decode">
@@ -193,15 +193,15 @@ export default function DecodeTab({ active }: { active: boolean }) {
                     {o.out.meta.date && <Badge variant="secondary">{o.out.meta.date}</Badge>}
                   </div>
                 )}
-                {text.length < 400
-                  ? <BlurText key={cur.id + text} text={text} animateBy="words" delay={40} className="font-display text-2xl leading-snug" />
+                {text.length < 160
+                  ? <DecryptedText key={cur.id + text} text={text} animateOn="view" sequential revealDirection="start" speed={14} maxIterations={6} parentClassName="block text-2xl leading-snug break-words" />
                   : <p className="font-display text-lg leading-relaxed whitespace-pre-wrap">{text}</p>}
               </div>
             )}
             {cur && status !== 'ok' && (
               <div className="grid h-36 place-items-center text-center">
                 <p className="text-muted-foreground">
-                  {status === 'none' && 'No Veil signature in this image. It may be clean, or was re-saved as JPEG or resized.'}
+                  {status === 'none' && 'No Pix3l signature in this image. It may be clean, or was re-saved as JPEG or resized.'}
                   {status === 'locked' && 'A message is here, protected by a passphrase. Enter it on the left.'}
                   {status === 'wrong' && 'That passphrase did not unlock the message.'}
                   {status === 'corrupt' && 'A signature was found but the data is damaged.'}
@@ -219,11 +219,11 @@ export default function DecodeTab({ active }: { active: boolean }) {
 
         <Panel step="04 · Detection" title="Confidence">
           <div className="mb-2 flex items-baseline justify-between"><span className="font-display text-4xl tabular-nums">{o?.confidence ?? 0}<span className="text-xl text-muted-foreground">%</span></span><span className="font-mono text-xs text-muted-foreground">{cur?.scan.header ? `LSB-${cur.scan.header.mode} · ${fmtBytes(cur.scan.header.length)} payload` : 'no header'}</span></div>
-          <Progress value={o?.confidence ?? 0} aria-label="Detection confidence" className="h-2.5" />
+          <Progress value={o?.confidence ?? 0} aria-label="Detection confidence" variant="retro" className="h-4" />
           <ul className="mt-4 grid gap-2 text-sm">
             {checks.map(c => (
               <li key={c.label} className="flex items-center gap-2">
-                <span className={cn('grid size-5 place-items-center rounded-full', c.ok ? 'bg-ok text-background' : 'bg-muted text-muted-foreground')}>{c.ok ? <Check className="size-3" /> : <X className="size-3" />}</span>
+                <span className={cn('grid size-5 place-items-center rounded-none', c.ok ? 'bg-ok text-background' : 'bg-muted text-muted-foreground')}>{c.ok ? <Check className="size-3" /> : <X className="size-3" />}</span>
                 <span className={c.ok ? '' : 'text-muted-foreground'}>{c.label}</span>
               </li>
             ))}

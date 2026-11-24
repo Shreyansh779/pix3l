@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
-import { Input } from '@/components/ui/input'
+import { Input } from '@/components/ui/8bit/input'
 import { passwordStrength } from '@/lib/crypto'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +23,7 @@ export function PasswordField({ value, onChange, label = 'Passphrase', meter = f
       {meter && (
         <div className="mt-2.5 flex items-center gap-3">
           <div className="flex flex-1 gap-1.5" aria-hidden>
-            {[1, 2, 3, 4].map(i => <span key={i} className={cn('h-1.5 flex-1 rounded-full transition-colors duration-300', i <= s.score ? tone[s.score] : 'bg-border')} />)}
+            {[1, 2, 3, 4].map(i => <span key={i} className={cn('h-1.5 flex-1 rounded-none transition-colors duration-300', i <= s.score ? tone[s.score] : 'bg-border')} />)}
           </div>
           <span className="w-20 text-right font-mono text-xs text-muted-foreground" aria-live="polite">{s.label}</span>
         </div>

@@ -3,10 +3,10 @@ import { motion } from 'motion/react'
 import { Archive, ChevronDown, Download, Link2, Share2, TriangleAlert } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { zipSync } from 'fflate'
-import { Badge } from '@/components/ui/badge'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Slider } from '@/components/ui/slider'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Badge } from '@/components/ui/8bit/badge'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/8bit/dropdown-menu'
+import { Slider } from '@/components/ui/8bit/slider'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/8bit/toggle-group'
 import { MotionButton, press } from '@/components/motion-button'
 import { Panel, Stat } from '@/components/panel'
 import { stegoName, type EncodeResult } from '@/lib/encode'
@@ -24,7 +24,7 @@ export async function downloadResult(r: EncodeResult) {
 async function downloadAll(items: EncodeResult[]) {
   const files: Record<string, [Uint8Array, { level: 0 }]> = {}
   for (const r of items) files[stegoName(r.name)] = [new Uint8Array(await r.blob.arrayBuffer()), { level: 0 }]
-  download(new Blob([zipSync(files) as unknown as BlobPart], { type: 'application/zip' }), 'veil-images.zip')
+  download(new Blob([zipSync(files) as unknown as BlobPart], { type: 'application/zip' }), 'px3l-images.zip')
 }
 
 function Compare({ before, after, w, h }: { before: string; after: string; w: number; h: number }) {
@@ -46,7 +46,7 @@ function Compare({ before, after, w, h }: { before: string; after: string; w: nu
         <img src={before} alt="Original cover image" className="absolute inset-0 size-full object-contain" draggable={false} />
         <img src={after} alt="Image with hidden message" className="absolute inset-0 size-full object-contain" style={{ clipPath: `inset(0 0 0 ${pos}%)` }} draggable={false} />
         <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-primary shadow-[0_0_0_1px_rgba(0,0,0,.25)]" style={{ left: `${pos}%` }} aria-hidden>
-          <span className="absolute top-1/2 left-1/2 grid size-8 -translate-1/2 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg">⇆</span>
+          <span className="absolute top-1/2 left-1/2 grid size-8 -translate-1/2 place-items-center rounded-none bg-primary text-primary-foreground shadow-lg">⇆</span>
         </div>
         <Badge variant="secondary" className="absolute top-2 left-2 font-mono">Original</Badge>
         <Badge className="absolute top-2 right-2 font-mono">With message</Badge>
@@ -69,7 +69,7 @@ function Mapped({ result, view, gain }: { result: EncodeResult; view: Exclude<Vi
         aria-label={view === 'heatmap' ? 'Heatmap of changed pixels' : 'Amplified pixel difference'} />
       {view === 'heatmap' ? (
         <div className="mt-3">
-          <div className="h-2.5 rounded-full" style={{ background: RAMP_CSS }} aria-hidden />
+          <div className="h-2.5 rounded-none" style={{ background: RAMP_CSS }} aria-hidden />
           <div className="mt-1 flex justify-between font-mono text-[11px] text-muted-foreground"><span>small change</span><span>large change · grey = untouched</span></div>
         </div>
       ) : (
@@ -95,7 +95,7 @@ export function ResultView({ items, activeId, beforeUrl, onSelect, busy }: { ite
     if (!r) return
     const f = new File([r.blob], stegoName(r.name), { type: 'image/png' })
     if (!canNativeShare(f)) return void toast.error('Sharing files is not supported on this device')
-    try { await navigator.share({ files: [f], title: 'Veil image' }) } catch { /* cancelled */ }
+    try { await navigator.share({ files: [f], title: 'Pix3l image' }) } catch { /* cancelled */ }
   }
 
   if (current?.error) {

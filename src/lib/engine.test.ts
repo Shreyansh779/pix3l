@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { capacityBytes, embed, extract, MODES, scan } from './stego'
-import { emptyMeta, pack, unpack, VeilError } from './payload'
+import { emptyMeta, pack, unpack, Pix3lError } from './payload'
 
 const cover = (w = 120, h = 90) => {
   const d = new Uint8ClampedArray(w * h * 4)
@@ -8,7 +8,7 @@ const cover = (w = 120, h = 90) => {
   return d
 }
 
-describe('veil engine', () => {
+describe('px3l engine', () => {
   for (const mode of MODES) {
     for (const password of ['', 'correct horse']) {
       it(`round-trips LSB-${mode} ${password ? 'with' : 'without'} password`, async () => {
@@ -30,7 +30,7 @@ describe('veil engine', () => {
     const img = embed(cover(), p.body, 2, p.flags)
     const h = scan(img).header!
     await expect(unpack(extract(img, h), h.flags, 'nope')).rejects.toMatchObject({ code: 'BAD_PASSWORD' })
-    await expect(unpack(extract(img, h), h.flags, '')).rejects.toBeInstanceOf(VeilError)
+    await expect(unpack(extract(img, h), h.flags, '')).rejects.toBeInstanceOf(Pix3lError)
   })
 
   it('finds nothing in a clean image and enforces capacity', () => {

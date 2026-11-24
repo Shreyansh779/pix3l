@@ -2,15 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { CalendarDays, Loader2, Lock, Sparkles, Wand2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Progress } from '@/components/ui/progress'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/8bit/input'
+import { Label } from '@/components/ui/8bit/label'
+import { Progress } from '@/components/ui/8bit/progress'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/8bit/select'
+import { Switch } from '@/components/ui/8bit/switch'
+import { Textarea } from '@/components/ui/8bit/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/8bit/toggle-group'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/8bit/tooltip'
+import { Button } from '@/components/ui/8bit/button'
 import { DropZone } from '@/components/drop-zone'
 import { MotionButton, press } from '@/components/motion-button'
 import { Panel } from '@/components/panel'
@@ -138,9 +138,9 @@ export default function EncodeTab({ active }: { active: boolean }) {
     if (!active) return
     const run = () => void commitRef.current()
     const dl = () => resultNow.current ? downloadResult(resultNow.current) : toast.error('Nothing to download yet')
-    window.addEventListener('veil:run', run)
-    window.addEventListener('veil:download', dl)
-    return () => { window.removeEventListener('veil:run', run); window.removeEventListener('veil:download', dl) }
+    window.addEventListener('px3l:run', run)
+    window.addEventListener('px3l:download', dl)
+    return () => { window.removeEventListener('px3l:run', run); window.removeEventListener('px3l:download', dl) }
   }, [active])
 
   const px = cover ? cover.data.width * cover.data.height : 0
@@ -170,7 +170,7 @@ export default function EncodeTab({ active }: { active: boolean }) {
                         className={cn('block size-16 overflow-hidden rounded-lg border-2 transition-all hover:scale-105', c.id === activeId ? 'border-primary ring-2 ring-primary/30' : 'border-transparent opacity-70 hover:opacity-100')}>
                         <img src={c.url} alt="" className="size-full object-cover" />
                       </button>
-                      <button onClick={() => removeCover(c.id)} aria-label={`Remove ${c.name}`} className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-foreground text-background transition-transform hover:scale-110"><X className="size-3" /></button>
+                      <button onClick={() => removeCover(c.id)} aria-label={`Remove ${c.name}`} className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-none bg-foreground text-background transition-transform hover:scale-110"><X className="size-3" /></button>
                     </motion.li>
                   ))}
                 </motion.ul>
@@ -181,7 +181,7 @@ export default function EncodeTab({ active }: { active: boolean }) {
                 <span className="text-muted-foreground">Capacity used</span>
                 <span className={cn('font-mono text-xs', over && 'text-destructive')}>{cap ? `${fmtBytes(used)} of ${fmtBytes(cap)} · ${pct < 0.1 ? '<0.1' : pct.toFixed(1)}%` : 'add an image'}</span>
               </div>
-              <Progress value={Math.min(100, pct)} aria-label="Capacity used" className={cn('h-2.5', over && '[&>div]:bg-destructive')} />
+              <Progress value={Math.min(100, pct)} aria-label="Capacity used" variant="retro" className="h-4" progressBg={over ? 'bg-destructive' : undefined} />
               {cover && <p className="mt-2 text-xs text-muted-foreground">{cover.data.width}×{cover.data.height} px · {cover.name}</p>}
             </div>
           </Panel>
@@ -215,7 +215,7 @@ export default function EncodeTab({ active }: { active: boolean }) {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <Label htmlFor="pw-switch" className="text-base">Password protection</Label>
-                <p className="text-sm text-muted-foreground">{usePw ? 'Only people with the passphrase can read it' : 'Off: encrypted with a built-in key anyone using Veil can open'}</p>
+                <p className="text-sm text-muted-foreground">{usePw ? 'Only people with the passphrase can read it' : 'Off: encrypted with a built-in key anyone using Pix3l can open'}</p>
               </div>
               <Switch id="pw-switch" checked={usePw} onCheckedChange={setUsePw} />
             </div>

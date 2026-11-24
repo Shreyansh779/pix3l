@@ -9,7 +9,7 @@ const KEYS: KeyBits[] = [128, 192, 256]
 export const flagsKeyBits = (f: number): KeyBits => KEYS[(f >> 2) & 3] ?? 256
 
 export type ErrorCode = 'PASSWORD_REQUIRED' | 'BAD_PASSWORD' | 'CORRUPT' | 'TOO_LARGE'
-export class VeilError extends Error {
+export class Pix3lError extends Error {
   code: ErrorCode
   constructor(code: ErrorCode, message: string) {
     super(message)
@@ -44,13 +44,13 @@ export interface Unpacked { message: string; meta: Meta; compressed: boolean; ke
 
 export async function unpack(body: Uint8Array, flags: number, password: string): Promise<Unpacked> {
   const locked = !!(flags & F_PASSWORD)
-  if (locked && !password) throw new VeilError('PASSWORD_REQUIRED', 'This message is password protected')
+  if (locked && !password) throw new Pix3lError('PASSWORD_REQUIRED', 'This message is password protected')
   const keyBits = flagsKeyBits(flags)
   let data: Uint8Array
   try {
     data = await decrypt(body, locked ? password : undefined, keyBits)
   } catch {
-    throw new VeilError(locked ? 'BAD_PASSWORD' : 'CORRUPT', locked ? 'Wrong password' : 'Data is corrupt')
+    throw new Pix3lError(locked ? 'BAD_PASSWORD' : 'CORRUPT', locked ? 'Wrong password' : 'Data is corrupt')
   }
   try {
     const compressed = !!(flags & F_COMPRESSED)
@@ -58,6 +58,6 @@ export async function unpack(body: Uint8Array, flags: number, password: string):
     const j = JSON.parse(td.decode(data))
     return { message: String(j.m ?? ''), meta: { title: j.t ?? '', author: j.a ?? '', date: j.d ?? '' }, compressed, keyBits, protected: locked }
   } catch {
-    throw new VeilError('CORRUPT', 'Data is corrupt')
+    throw new Pix3lError('CORRUPT', 'Data is corrupt')
   }
 }

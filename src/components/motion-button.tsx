@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/8bit/button'
 
 /** shadcn Button with spring hover / press feedback. */
 export const MotionButton = motion.create(Button)

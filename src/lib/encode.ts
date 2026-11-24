@@ -1,6 +1,6 @@
 import type { KeyBits } from './crypto'
 import { diff, stealthScore, toPngBlob } from './image'
-import { pack, VeilError, type Meta } from './payload'
+import { pack, Pix3lError, type Meta } from './payload'
 import { capacityBytes, embed, type Mode } from './stego'
 
 export interface Settings {
@@ -42,7 +42,7 @@ export async function encodeCover(id: string, name: string, original: ImageData,
   const packed = await pack(s)
   const capacity = capacityBytes(original.width * original.height, s.mode)
   if (packed.body.length > capacity) {
-    throw new VeilError('TOO_LARGE', `Needs ${packed.body.length} B but ${name} holds ${capacity} B in LSB-${s.mode}`)
+    throw new Pix3lError('TOO_LARGE', `Needs ${packed.body.length} B but ${name} holds ${capacity} B in LSB-${s.mode}`)
   }
   const data = embed(original.data, packed.body, s.mode, packed.flags)
   const encoded = new ImageData(data as Uint8ClampedArray<ArrayBuffer>, original.width, original.height)
@@ -56,4 +56,4 @@ export async function encodeCover(id: string, name: string, original: ImageData,
   }
 }
 
-export const stegoName = (name: string) => name.replace(/\.[^.]+$/, '') + '-veil.png'
+export const stegoName = (name: string) => name.replace(/\.[^.]+$/, '') + '-px3l.png'

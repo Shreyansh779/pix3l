@@ -1,8 +1,8 @@
 import { ScanSearch, EyeOff, Trash2 } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { Badge } from '@/components/ui/8bit/badge'
+import { Button } from '@/components/ui/8bit/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/8bit/dialog'
+import { ScrollArea } from '@/components/ui/8bit/scroll-area'
 import { clearHistory, useHistory } from '@/lib/history'
 import { fmtBytes } from '@/lib/image'
 

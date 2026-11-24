@@ -6,7 +6,7 @@ export const OVERHEAD = 16 + 12 + 16
 
 // Used when the user sets no password: the payload is still AES-encrypted,
 // but anyone with this app can open it. A password makes it truly private.
-const DEFAULT_PASSPHRASE = 'veil.default.key.v1'
+const DEFAULT_PASSPHRASE = 'px3l.default.key.v1'
 const ITERATIONS = 200_000
 const enc = new TextEncoder()
 const buf = (u: Uint8Array) => u as unknown as BufferSource

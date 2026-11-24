@@ -1,12 +1,12 @@
 // LSB embed / extract over RGBA pixel data. Alpha is never touched.
 // Layout: header (10 bytes, always LSB-1) then payload at the chosen bit depth.
-// Header: "VEIL" magic | mode | flags | payload length (u32 BE)
+// Header: "PX3L" magic | mode | flags | payload length (u32 BE)
 
 export type Mode = 1 | 2 | 4
 export const MODES: Mode[] = [1, 2, 4]
 export const HEADER_BYTES = 10
 const HEADER_SLOTS = HEADER_BYTES * 8
-const MAGIC = [0x56, 0x45, 0x49, 0x4c]
+const MAGIC = [0x50, 0x58, 0x33, 0x4c]
 
 export interface Header { mode: Mode; flags: number; length: number }
 export interface Scan { magic: boolean; header: Header | null }

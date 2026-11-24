@@ -1,0 +1,9 @@
+/* Fonts are bundled in index.css. `.retro` stays a hook for 8bitcn components, but keeps the app body font for legibility. */
+.retro {
+  line-height: 1.5;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

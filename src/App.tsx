@@ -1,23 +1,26 @@
-import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BarChart3, EyeOff, History, Keyboard, Moon, ScanSearch, ShieldCheck, Sun } from 'lucide-react'
 import { Toaster } from 'react-hot-toast'
-import { Button } from '@/components/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Button } from '@/components/ui/8bit/button'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/8bit/tabs'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/8bit/tooltip'
 import AnalyticsTab from '@/components/analytics-tab'
 import DecodeTab from '@/components/decode-tab'
 import EncodeTab from '@/components/encode-tab'
 import { HistoryDialog } from '@/components/history-dialog'
+import { Logo } from '@/components/logo'
+import { StatCard } from '@/components/panel'
 import { ShortcutsDialog } from '@/components/shortcuts-dialog'
-import BlurText from '@/components/reactbits/BlurText'
 import CountUp from '@/components/reactbits/CountUp'
+import DecryptedText from '@/components/reactbits/DecryptedText'
 import GradientText from '@/components/reactbits/GradientText'
 import Magnet from '@/components/reactbits/Magnet'
 import ShinyText from '@/components/reactbits/ShinyText'
 import { toggleTheme, useIsDark } from '@/hooks/use-theme'
 import { readShare } from '@/lib/share'
 import { StoreProvider, useStore, type TabId } from '@/store'
+
+const PixelBlast = lazy(() => import('@/components/reactbits/PixelBlast'))
 
 const TABS: { id: TabId; label: string; Icon: typeof EyeOff }[] = [
   { id: 'encode', label: 'Encode', Icon: EyeOff },
@@ -26,6 +29,7 @@ const TABS: { id: TabId; label: string; Icon: typeof EyeOff }[] = [
 ]
 const order: TabId[] = ['encode', 'decode', 'analytics']
 const fire = (n: string) => window.dispatchEvent(new Event(n))
+const STATS: [number, string][] = [[256, 'bit AES-GCM'], [3, 'bit depths'], [0, 'bytes uploaded']]
 
 function Shell() {
   const { tab, setTab, setPending } = useStore()
@@ -41,12 +45,11 @@ function Shell() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey
-      const el = e.target as HTMLElement
-      const typing = el.matches('input, textarea, [contenteditable]')
+      const typing = (e.target as HTMLElement).matches('input, textarea, [contenteditable]')
       if (e.altKey && ['1', '2', '3'].includes(e.key)) { e.preventDefault(); setTab(order[Number(e.key) - 1]) }
       else if (e.altKey && e.key.toLowerCase() === 't') { e.preventDefault(); toggleTheme() }
-      else if (mod && e.key === 'Enter') { e.preventDefault(); fire('veil:run') }
-      else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); fire('veil:download') }
+      else if (mod && e.key === 'Enter') { e.preventDefault(); fire('px3l:run') }
+      else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); fire('px3l:download') }
       else if (mod && e.key.toLowerCase() === 'h') { e.preventDefault(); setHistory(h => !h) }
       else if (e.key === '?' && !typing && !mod) { e.preventDefault(); setKeys(k => !k) }
     }
@@ -54,30 +57,37 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [setTab])
 
-  const iconBtn = 'size-10 rounded-full'
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
-      <Toaster position="bottom-center" toastOptions={{ style: { background: 'var(--popover)', color: 'var(--popover-foreground)', border: '1px solid var(--border)' }, success: { iconTheme: { primary: 'var(--ok)', secondary: 'var(--background)' } } }} />
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Skip to content</a>
+      <Toaster position="bottom-center" toastOptions={{
+        style: { background: 'var(--popover)', color: 'var(--popover-foreground)', border: '4px solid var(--ring)', borderRadius: 0, boxShadow: '6px 6px 0 0 var(--pixel)', fontFamily: 'var(--font-sans)' },
+        success: { iconTheme: { primary: 'var(--ok)', secondary: 'var(--background)' } },
+      }} />
 
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+      {/* Animated pixel field behind everything. */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden opacity-35" aria-hidden>
+        <Suspense fallback={null}>
+          <PixelBlast color={dark ? '#8b7cf6' : '#5b3fd1'} pixelSize={6} patternScale={3} patternDensity={0.9} speed={0.4} transparent edgeFade={0.3} enableRipples={false} />
+        </Suspense>
+      </div>
+
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-6 sm:px-6">
         <Magnet magnetStrength={4} padding={20}>
-          <a href="/" className="flex items-center gap-2.5" aria-label="Veil home">
-            <span className="grid size-9 place-items-center rounded-xl bg-primary font-display text-xl text-primary-foreground">V</span>
-            <span className="font-display text-2xl">Veil</span>
+          <a href="/" className="flex items-center gap-3" aria-label="Pix3l home">
+            <Logo />
+            <span className="font-display text-lg sm:text-xl">Pix<span className="text-primary">3</span>l</span>
           </a>
         </Magnet>
-        <nav className="flex items-center gap-1.5" aria-label="Utilities">
-          <Tooltip><TooltipTrigger asChild><Button variant="outline" className={iconBtn} size="icon" onClick={() => setHistory(true)} aria-label="Open history"><History /></Button></TooltipTrigger><TooltipContent>History · Ctrl H</TooltipContent></Tooltip>
-          <Tooltip><TooltipTrigger asChild><Button variant="outline" className={iconBtn} size="icon" onClick={() => setKeys(true)} aria-label="Keyboard shortcuts"><Keyboard /></Button></TooltipTrigger><TooltipContent>Shortcuts · ?</TooltipContent></Tooltip>
+        <nav className="flex items-center gap-3" aria-label="Utilities">
+          <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" onClick={() => setHistory(true)} aria-label="Open history"><History /></Button></TooltipTrigger><TooltipContent>History · Ctrl H</TooltipContent></Tooltip>
+          <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" onClick={() => setKeys(true)} aria-label="Keyboard shortcuts"><Keyboard /></Button></TooltipTrigger><TooltipContent>Shortcuts · ?</TooltipContent></Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <motion.div whileTap={{ rotate: 25, scale: 0.9 }}>
-                <Button variant="outline" className={iconBtn} size="icon" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  onClick={e => { const r = e.currentTarget.getBoundingClientRect(); toggleTheme(r.left + r.width / 2, r.top + r.height / 2) }}>
-                  {dark ? <Sun /> : <Moon />}
-                </Button>
-              </motion.div>
+              <Button variant="outline" size="icon" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+                onClick={e => { const r = e.currentTarget.getBoundingClientRect(); toggleTheme(r.left + r.width / 2, r.top + r.height / 2) }}>
+                {dark ? <Sun /> : <Moon />}
+              </Button>
             </TooltipTrigger>
             <TooltipContent>Toggle theme · Alt T</TooltipContent>
           </Tooltip>
@@ -86,26 +96,28 @@ function Shell() {
 
       <main id="main" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <section className="py-8 sm:py-14">
-          <ShinyText text="LSB STEGANOGRAPHY · AES-256-GCM · 100% IN YOUR BROWSER" speed={4} className="font-mono text-xs tracking-[0.2em]" />
-          <h1 className="mt-4 max-w-4xl font-display text-5xl leading-[1.12] tracking-tight sm:text-7xl">
-            <BlurText text="Words, hidden in" animateBy="words" delay={90} className="inline-flex font-semibold" />{' '}
-            <GradientText colors={dark ? ['#fb923c', '#fbbf24', '#f87171', '#fb923c'] : ['#c2410c', '#b45309', '#dc2626', '#c2410c']} animationSpeed={8} className="inline pb-[0.14em] font-semibold">plain sight.</GradientText>
+          <ShinyText text="LSB STEGANOGRAPHY · AES-256-GCM · 100% IN YOUR BROWSER" speed={4} color={dark ? "#aaa0da" : "#4a4268"} shineColor={dark ? "#ffffff" : "#d6246e"} className="font-mono text-xs tracking-widest sm:text-sm" />
+          <h1 className="mt-6 max-w-4xl text-2xl leading-[1.5] sm:text-4xl sm:leading-[1.45] lg:text-5xl lg:leading-[1.4]">
+            <DecryptedText text="Hide secrets in" animateOn="view" sequential revealDirection="start" speed={45} maxIterations={14} parentClassName="block" />
+            <GradientText colors={dark ? ['#ff5ea8', '#fbbf24', '#8b7cf6', '#ff5ea8'] : ['#d6246e', '#b45309', '#5b3fd1', '#d6246e']} animationSpeed={8} className="inline pb-2">plain pixels.</GradientText>
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">Encrypt a message, then weave it into the least significant bits of an image. Nothing is uploaded, ever.</p>
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-            {[[256, 'bit AES-GCM', ''], [3, 'bit depths', ''], [0, 'bytes uploaded', '']].map(([n, l]) => (
-              <div key={l as string} className="flex items-baseline gap-2.5"><dt className="sr-only">{l}</dt><dd className="font-display text-4xl tabular-nums"><CountUp to={n as number} duration={1.4} /></dd><span className="text-sm text-muted-foreground" aria-hidden>{l}</span></div>
+          <p className="mt-6 max-w-xl text-xl text-muted-foreground">Encrypt a message, then tuck it into the least significant bits of an image. Nothing is ever uploaded.</p>
+          <dl className="mt-10 grid max-w-2xl grid-cols-3 gap-4 sm:gap-6">
+            {STATS.map(([n, l]) => (
+              <StatCard key={l}>
+                <dt className="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">{l}</dt>
+                <dd className="mt-2 font-display text-xl sm:text-3xl"><CountUp to={n} duration={1.4} /></dd>
+              </StatCard>
             ))}
-            <div className="flex items-center gap-2 text-sm text-muted-foreground"><ShieldCheck className="size-4 text-ok" aria-hidden />PBKDF2 · 200k rounds</div>
           </dl>
+          <p className="mt-6 flex items-center gap-2 text-base text-muted-foreground"><ShieldCheck className="size-4 text-ok" aria-hidden />PBKDF2 · 200k rounds · AES-GCM authenticated</p>
         </section>
 
-        <Tabs value={tab} onValueChange={v => setTab(v as TabId)}>
-          <TabsList aria-label="Sections" className="mb-6 h-auto rounded-full border bg-card p-1">
+        <Tabs value={tab} onValueChange={v => setTab(v as TabId)} font="normal">
+          <TabsList aria-label="Sections" className="mb-8 h-auto w-full gap-1 p-1 sm:w-fit">
             {TABS.map(({ id, label, Icon }) => (
-              <TabsTrigger key={id} value={id} className="relative h-10 rounded-full px-4 text-sm data-[state=active]:bg-transparent data-[state=active]:text-primary-foreground data-[state=active]:shadow-none sm:px-6 dark:data-[state=active]:bg-transparent dark:data-[state=active]:border-transparent">
-                {tab === id && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-primary" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
-                <span className="relative flex items-center gap-2"><Icon aria-hidden />{label}</span>
+              <TabsTrigger key={id} value={id} className="h-11 flex-1 gap-1.5 px-1.5 font-mono text-[11px] sm:flex-none sm:gap-2 sm:px-7 tracking-wide uppercase data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground sm:px-7 sm:text-sm">
+                <Icon aria-hidden />{label}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -118,8 +130,8 @@ function Shell() {
         </Tabs>
       </main>
 
-      <footer className="mx-auto max-w-6xl border-t px-4 py-8 text-sm text-muted-foreground sm:px-6">
-        Veil hides data; it does not make an image unsuspicious to forensic tools. Share the PNG as-is: JPEG re-compression or resizing erases the message.
+      <footer className="mx-auto max-w-6xl border-t-4 border-border px-4 py-8 text-base text-muted-foreground sm:px-6">
+        Pix3l hides data; it does not make an image unsuspicious to forensic tools. Share the PNG as-is: JPEG re-compression or resizing erases the message.
       </footer>
 
       <HistoryDialog open={histOpen} onOpenChange={setHistory} />

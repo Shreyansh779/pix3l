@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { Panel, Stat } from '@/components/panel'
+import { Panel, Segments, Stat } from '@/components/panel'
 import CountUp from '@/components/reactbits/CountUp'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/8bit/toggle-group'
 import type { EncodeResult } from '@/lib/encode'
 import { fmtBytes, histogram } from '@/lib/image'
 import { headerBytes, capacityBytes, MODES } from '@/lib/stego'
@@ -30,13 +30,13 @@ function Byte({ v, delay, tone }: { v: number; delay: number; tone: 'head' | 'bo
 export function BitView({ r }: { r: EncodeResult }) {
   const head = headerBytes({ mode: r.mode, flags: r.flags, length: r.usedBytes })
   const px = Array.from({ length: 4 }, (_, i) => Array.from(r.encoded.data.subarray(i * 4, i * 4 + 3)))
-  let o = 0
+  const starts = GROUPS.map((_, i) => GROUPS.slice(0, i).reduce((a, g) => a + g[1], 0))
   return (
     <Panel step="Bits" title="What is actually hidden" className="lg:col-span-2">
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">Every bit below sits in the lowest bit of a colour channel. The header (green) is always written 1 bit per channel; the encrypted payload (orange) uses LSB-{r.mode}.</p>
       <div className="flex flex-wrap gap-x-6 gap-y-4">
-        {GROUPS.map(([name, n]) => {
-          const slice = Array.from(head.subarray(o, o + n)); const start = o; o += n
+        {GROUPS.map(([name, n], g) => {
+          const start = starts[g]; const slice = Array.from(head.subarray(start, start + n))
           return (
             <div key={name}>
               <p className="mb-1.5 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">{name}</p>
@@ -64,29 +64,20 @@ export function BitView({ r }: { r: EncodeResult }) {
 /* ---------- Capacity ---------- */
 export function CapacityChart({ r }: { r: EncodeResult }) {
   const pct = (r.usedBytes / r.capacity) * 100
-  const C = 2 * Math.PI * 52
   const px = r.encoded.width * r.encoded.height
   const caps = MODES.map(m => ({ m, cap: capacityBytes(px, m) }))
   const max = Math.max(...caps.map(c => c.cap))
   return (
     <Panel step="Capacity" title="How much of the image is used">
-      <div className="flex items-center gap-5">
-        <svg viewBox="0 0 120 120" className="size-32 shrink-0 -rotate-90" role="img" aria-label={`${pct.toFixed(2)} percent of capacity used`}>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" strokeWidth="12" />
-          <motion.circle cx="60" cy="60" r="52" fill="none" stroke="var(--primary)" strokeWidth="12" strokeLinecap="round" strokeDasharray={C}
-            initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - Math.max(0.004, Math.min(1, pct / 100))) }} transition={{ duration: 1, ease: 'easeOut' }} />
-        </svg>
-        <div>
-          <p className="font-display text-4xl tabular-nums"><CountUp to={pct} decimals={pct < 1 ? 2 : 1} duration={1} suffix="%" /></p>
-          <p className="text-sm text-muted-foreground">{fmtBytes(r.usedBytes)} of {fmtBytes(r.capacity)}</p>
-        </div>
-      </div>
-      <p className="mt-5 mb-2 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Capacity by mode</p>
-      <ul className="grid gap-2.5">
+      <p className="font-display text-2xl tabular-nums sm:text-3xl"><CountUp to={pct} decimals={pct < 1 ? 2 : 1} duration={1} suffix="%" /></p>
+      <p className="mt-1 mb-4 text-base text-muted-foreground">{fmtBytes(r.usedBytes)} of {fmtBytes(r.capacity)} in LSB-{r.mode}</p>
+      <Segments value={Math.max(pct, pct > 0 ? 4 : 0)} total={25} label={`${pct.toFixed(2)} percent of capacity used`} />
+      <p className="mt-6 mb-2 font-mono text-[11px] tracking-widest text-muted-foreground uppercase">Capacity by mode</p>
+      <ul className="grid gap-3">
         {caps.map(({ m, cap }) => (
-          <li key={m} className="grid grid-cols-[3.5rem_1fr_5rem] items-center gap-3 text-sm" title={`LSB-${m}: ${fmtBytes(cap)}`}>
+          <li key={m} className="grid grid-cols-[3.5rem_1fr_5rem] items-center gap-3" title={`LSB-${m}: ${fmtBytes(cap)}`}>
             <span className={cn('font-mono text-xs', m === r.mode && 'text-primary')}>LSB-{m}</span>
-            <span className="h-2.5 overflow-hidden rounded-full bg-border"><motion.span className={cn('block h-full rounded-full', m === r.mode ? 'bg-primary' : 'bg-muted-foreground/50')} initial={{ width: 0 }} animate={{ width: `${(cap / max) * 100}%` }} transition={{ duration: 0.8 }} /></span>
+            <span className="h-4 bg-muted"><motion.span className={cn('block h-full', m === r.mode ? 'bg-primary' : 'bg-muted-foreground/50')} initial={{ width: 0 }} animate={{ width: `${(cap / max) * 100}%` }} transition={{ duration: 0.8 }} /></span>
             <span className="text-right font-mono text-xs text-muted-foreground">{fmtBytes(cap)}</span>
           </li>
         ))}
@@ -96,10 +87,23 @@ export function CapacityChart({ r }: { r: EncodeResult }) {
 }
 
 /* ---------- File size ---------- */
+function Bars({ list, m, tone }: { list: { label: string; v: number; c?: string }[]; m: number; tone?: string }) {
+  return (
+    <ul className="grid gap-3">
+      {list.map(x => (
+        <li key={x.label}>
+          <div className="mb-1 flex justify-between text-sm"><span>{x.label}</span><span className="font-mono text-xs text-muted-foreground">{fmtBytes(x.v)}</span></div>
+          <span className="block h-4 bg-muted"><motion.span className={cn('block h-full', x.c ?? tone)} initial={{ width: 0 }} animate={{ width: `${Math.max(1.5, (x.v / m) * 100)}%` }} transition={{ duration: 0.8 }} /></span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function SizeCompare({ r }: { r: EncodeResult }) {
   const rows = [
     { label: 'Original file', v: r.originalSize, c: 'bg-muted-foreground/60' },
-    { label: 'Veil PNG', v: r.encodedSize, c: 'bg-primary' },
+    { label: 'Pix3l PNG', v: r.encodedSize, c: 'bg-primary' },
   ]
   const max = Math.max(...rows.map(x => x.v))
   const steps = [
@@ -109,16 +113,6 @@ export function SizeCompare({ r }: { r: EncodeResult }) {
   ]
   const sm = Math.max(...steps.map(x => x.v))
   const delta = ((r.encodedSize - r.originalSize) / r.originalSize) * 100
-  const Bars = ({ list, m, tone }: { list: { label: string; v: number; c?: string }[]; m: number; tone?: string }) => (
-    <ul className="grid gap-3">
-      {list.map(x => (
-        <li key={x.label}>
-          <div className="mb-1 flex justify-between text-sm"><span>{x.label}</span><span className="font-mono text-xs text-muted-foreground">{fmtBytes(x.v)}</span></div>
-          <span className="block h-3 overflow-hidden rounded-full bg-border"><motion.span className={cn('block h-full rounded-full', x.c ?? tone)} initial={{ width: 0 }} animate={{ width: `${Math.max(1.5, (x.v / m) * 100)}%` }} transition={{ duration: 0.8 }} /></span>
-        </li>
-      ))}
-    </ul>
-  )
   return (
     <Panel step="Size" title="Before and after">
       <Bars list={rows} m={max} />
@@ -134,22 +128,17 @@ const BANDS = [[40, 'Easily flagged'], [65, 'Moderate'], [85, 'Hard to detect'],
 
 export function StealthMeter({ r }: { r: EncodeResult }) {
   const label = BANDS.find(b => r.stealth < b[0])![1]
-  const len = Math.PI * 80
   return (
     <Panel step="Stealth" title="How hard is it to notice?">
-      <svg viewBox="0 0 200 118" className="mx-auto w-full max-w-72" role="img" aria-label={`Stealth score ${r.stealth} out of 100, ${label}`}>
-        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--border)" strokeWidth="14" strokeLinecap="round" />
-        <motion.path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--primary)" strokeWidth="14" strokeLinecap="round" strokeDasharray={len}
-          initial={{ strokeDashoffset: len }} animate={{ strokeDashoffset: len * (1 - Math.max(0.01, r.stealth / 100)) }} transition={{ duration: 1.1, ease: 'easeOut' }} />
-        <text x="100" y="88" textAnchor="middle" className="fill-foreground font-display" fontSize="38">{r.stealth}</text>
-        <text x="100" y="108" textAnchor="middle" className="fill-muted-foreground font-mono" fontSize="9">{label.toUpperCase()}</text>
-      </svg>
-      <div className="mt-4 grid grid-cols-3 gap-3">
+      <p className="font-display text-3xl tabular-nums sm:text-4xl"><CountUp to={r.stealth} duration={1} /><span className="text-base text-muted-foreground"> / 100</span></p>
+      <p className="mt-1 mb-4 font-mono text-xs tracking-widest text-primary uppercase">{label}</p>
+      <Segments value={r.stealth} total={20} zones label={`Stealth score ${r.stealth} out of 100, ${label}`} />
+      <div className="mt-6 grid grid-cols-3 gap-3">
         <Stat label="PSNR" value={r.psnr >= 99 ? '∞' : r.psnr.toFixed(0)} hint="dB" />
         <Stat label="Channels" value={`${((r.changedChannels / (r.totalPixels * 3)) * 100).toFixed(1)}%`} hint="altered" />
         <Stat label="Depth" value={`LSB-${r.mode}`} hint="bits / channel" />
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">A heuristic from image distortion and how many channels were touched. Statistical steganalysis (chi-square, RS) can still flag LSB embedding in heavily filled images.</p>
+      <p className="mt-4 text-sm text-muted-foreground">A heuristic from image distortion and how many channels were touched. Statistical steganalysis (chi-square, RS) can still flag LSB embedding in heavily filled images.</p>
     </Panel>
   )
 }
@@ -195,7 +184,7 @@ export function Histogram({ r }: { r: EncodeResult }) {
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
         <span className="flex items-center gap-2"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 3" /></svg>Original</span>
         <span className="flex items-center gap-2"><svg width="22" height="6" aria-hidden><line x1="0" y1="3" x2="22" y2="3" stroke="currentColor" strokeWidth="1.5" /></svg>With message</span>
-        {CHS.map(([k, col]) => <span key={k} className="flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: col }} aria-hidden />{k.toUpperCase()}</span>)}
+        {CHS.map(([k, col]) => <span key={k} className="flex items-center gap-2"><span className="size-2.5 rounded-none" style={{ background: col }} aria-hidden />{k.toUpperCase()}</span>)}
         <span className="ml-auto font-mono">largest bin shift {(shift * 100).toFixed(2)}% of peak</span>
       </div>
       <p className="mt-5 mb-2 font-mono text-[11px] tracking-[0.12em] text-muted-foreground uppercase">Change per value (after − before, scaled)</p>

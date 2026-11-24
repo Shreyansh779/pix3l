@@ -11,7 +11,7 @@ export interface HistoryItem {
   thumb: string
 }
 
-const KEY = 'veil.history'
+const KEY = 'px3l.history'
 const MAX = 24
 let cache: HistoryItem[] | null = null
 const subs = new Set<() => void>()

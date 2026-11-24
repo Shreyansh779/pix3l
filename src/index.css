@@ -1,15 +1,16 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource/press-start-2p";
+@import "@fontsource-variable/pixelify-sans";
+@import "@fontsource/silkscreen";
+@import "@fontsource/silkscreen/700.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-sans: "Geist Variable", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-display: "Press Start 2P", "Pixelify Sans Variable", monospace;
+  --font-sans: "Pixelify Sans Variable", ui-monospace, monospace;
+  --font-mono: "Silkscreen", "Pixelify Sans Variable", monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -30,93 +31,125 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ok: var(--ok);
+  --color-warn: var(--warn);
   --color-ch-r: var(--ch-r);
   --color-ch-g: var(--ch-g);
   --color-ch-b: var(--ch-b);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Pixel art has no curves. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
 }
 
+/* Light: cream paper and ink. */
 :root {
-  --radius: 0.875rem;
-  --background: #f6f3ec;
-  --foreground: #17140f;
-  --card: #fffdf8;
-  --card-foreground: #17140f;
-  --popover: #fffdf8;
-  --popover-foreground: #17140f;
-  --primary: #c2410c;
-  --primary-foreground: #fff7ed;
-  --secondary: #efe9db;
-  --secondary-foreground: #17140f;
-  --muted: #efe9db;
-  --muted-foreground: #645e53;
-  --accent: #efe9db;
-  --accent-foreground: #17140f;
+  --radius: 0px;
+  --background: #f3ecd8;
+  --foreground: #1d1536;
+  --card: #fff8e6;
+  --card-foreground: #1d1536;
+  --popover: #fff8e6;
+  --popover-foreground: #1d1536;
+  --primary: #d6246e;
+  --primary-foreground: #fff8e6;
+  --secondary: #eadfc4;
+  --secondary-foreground: #1d1536;
+  --muted: #eadfc4;
+  --muted-foreground: #5c5478;
+  --accent: #e4d6b0;
+  --accent-foreground: #1d1536;
   --destructive: #b91c1c;
-  --border: #e2dccd;
-  --input: #948b77;
-  --ring: #c2410c;
+  --border: #cbbf9f;
+  --input: #7a7096;
+  --ring: #5b3fd1;
   --ok: #15803d;
+  --warn: #b45309;
   --ch-r: #dc2626;
   --ch-g: #16a34a;
   --ch-b: #2563eb;
+  --pixel: #1d1536;
 }
 
+/* Dark: night arcade. */
 .dark {
-  --background: #0e0d0b;
-  --foreground: #f1ece0;
-  --card: #171512;
-  --card-foreground: #f1ece0;
-  --popover: #171512;
-  --popover-foreground: #f1ece0;
-  --primary: #fb923c;
-  --primary-foreground: #1a0f05;
-  --secondary: #24211c;
-  --secondary-foreground: #f1ece0;
-  --muted: #24211c;
-  --muted-foreground: #a39c8c;
-  --accent: #24211c;
-  --accent-foreground: #f1ece0;
-  --destructive: #f87171;
-  --border: #2a2721;
-  --input: #6e6757;
-  --ring: #fb923c;
-  --ok: #4ade80;
-  --ch-r: #f87171;
+  --background: #0d0a1f;
+  --foreground: #f2ecff;
+  --card: #17123a;
+  --card-foreground: #f2ecff;
+  --popover: #17123a;
+  --popover-foreground: #f2ecff;
+  --primary: #ff5ea8;
+  --primary-foreground: #1a0614;
+  --secondary: #231c52;
+  --secondary-foreground: #f2ecff;
+  --muted: #231c52;
+  --muted-foreground: #aaa0da;
+  --accent: #2d2570;
+  --accent-foreground: #f2ecff;
+  --destructive: #ff6b6b;
+  --border: #3a2f7a;
+  --input: #6b5fc4;
+  --ring: #8b7cf6;
+  --ok: #3ee6a0;
+  --warn: #fbbf24;
+  --ch-r: #ff6b6b;
   --ch-g: #4ade80;
   --ch-b: #60a5fa;
+  --pixel: #8b7cf6;
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  html { color-scheme: light; }
+  html { color-scheme: light; scroll-behavior: smooth; overflow-x: clip; }
   html.dark { color-scheme: dark; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  body { @apply bg-background text-foreground font-sans antialiased; font-size: 17px; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+  h1, h2, h3 { @apply font-display; letter-spacing: 0; }
 }
 
-/* Dot grid used behind drop zones */
+/* Faint scanlines over everything, like a CRT. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 70;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 4px);
+  mix-blend-mode: multiply;
+}
+.dark body::after { mix-blend-mode: normal; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 4px); }
+
+/* Chunky pixel scrollbar. */
+* { scrollbar-width: thin; scrollbar-color: var(--ring) var(--background); }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb { background: var(--ring); border: 3px solid var(--background); }
+
+/* Dot grid behind drop zones. */
 .dots {
-  background-image: radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0);
-  background-size: 20px 20px;
+  background-image: linear-gradient(var(--border) 2px, transparent 2px), linear-gradient(90deg, var(--border) 2px, transparent 2px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
 }
 
-/* Circular theme-switch reveal (View Transitions API) */
+/* Hard, un-blurred shadow. */
+.pixel-shadow { box-shadow: 4px 4px 0 0 var(--pixel); }
+.pixelated { image-rendering: pixelated; image-rendering: crisp-edges; }
+svg { shape-rendering: crispEdges; }
+
+/* Theme-switch reveal (View Transitions API). */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 9999; }
 ::view-transition-old(root) { z-index: 1; }
-
-/* Fallback fade when View Transitions are unavailable */
 html.theme-fade, html.theme-fade * {
   transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-
-.pixelated { image-rendering: pixelated; }

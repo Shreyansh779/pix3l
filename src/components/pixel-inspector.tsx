@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/panel'
-import { Slider } from '@/components/ui/slider'
+import { Slider } from '@/components/ui/8bit/slider'
 import type { EncodeResult } from '@/lib/encode'
 import { drawTo } from '@/lib/image'
 import { cn } from '@/lib/utils'
@@ -65,7 +65,7 @@ export function PixelInspector({ r }: { r: EncodeResult }) {
             <canvas ref={main} tabIndex={0} onPointerDown={pick} onPointerMove={e => e.buttons && pick(e)} onKeyDown={key}
               className="h-auto w-full cursor-crosshair touch-none rounded-xl border"
               aria-label={`Image. Pixel ${pos.x}, ${pos.y} selected. Use arrow keys to move, Shift for larger steps.`} role="application" />
-            <span className="pointer-events-none absolute size-4 -translate-1/2 rounded-full border-2 border-white bg-primary/40 shadow-[0_0_0_1.5px_rgba(0,0,0,.6)]" style={ptr} aria-hidden />
+            <span className="pointer-events-none absolute size-4 -translate-1/2 rounded-none border-2 border-white bg-primary/40 shadow-[0_0_0_1.5px_rgba(0,0,0,.6)]" style={ptr} aria-hidden />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Click, drag, or focus and use arrow keys. Pixel 0,0 holds the first header bits.</p>
         </div>
@@ -75,7 +75,7 @@ export function PixelInspector({ r }: { r: EncodeResult }) {
           <div className="font-mono text-xs">
             <p className="mb-2 flex justify-between text-muted-foreground"><span>x {pos.x} · y {pos.y}</span><span>{hex(a)} → {hex(b)}</span></p>
             <table className="w-full">
-              <thead><tr className="text-left text-muted-foreground"><th className="font-normal">ch</th><th className="font-normal">orig</th><th className="font-normal">veil</th><th className="font-normal">binary</th></tr></thead>
+              <thead><tr className="text-left text-muted-foreground"><th className="font-normal">ch</th><th className="font-normal">orig</th><th className="font-normal">px3l</th><th className="font-normal">binary</th></tr></thead>
               <tbody>
                 {['R', 'G', 'B'].map((n, i) => {
                   const ch = a[i] !== b[i]
