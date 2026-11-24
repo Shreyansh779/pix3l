@@ -57,7 +57,7 @@ export function DropZone({ onFiles, hint, multiple, loading, title = 'Drop an im
   const showGuide = !!guide && !active
   return (
     <div className={className}>
-      {showGuide && <StartHere className="mb-4" />}
+      {guide && <StartHere className={cn("mb-4 transition-opacity", active && "invisible opacity-0")} />}
       <PixelCard
         theme={dark ? 'dark' : 'light'}
         colors={dark ? ['#ff5ea8', '#8b7cf6', '#3ee6a0'] : ['#d6246e', '#5b3fd1', '#15803d']}
@@ -80,7 +80,7 @@ export function DropZone({ onFiles, hint, multiple, loading, title = 'Drop an im
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
           whileTap={{ scale: 0.985 }}
           onDragOver={e => { e.preventDefault(); setOver(true) }}
-          onDragLeave={() => setOver(false)}
+          onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) }}
           onDrop={e => { e.preventDefault(); e.stopPropagation(); window.dispatchEvent(new Event('px3l:dragend')); setOver(false); pixelBurst(e.clientX, e.clientY); take(e.dataTransfer.files) }}
           className={cn(
             'dots relative flex min-h-52 overflow-hidden cursor-pointer flex-col items-center justify-center gap-3 border-4 border-dashed p-6 text-center transition-colors',
